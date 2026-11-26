@@ -38,8 +38,8 @@ def main():
     i = 0
     plants = []
     while True:
-        plant = str(input(f"Enter plant {i + 1} or type")
-                    ("exit to leave program: "))
+        plant = str(input(f"Enter plant {i + 1} or type "
+                    "exit to leave program: "))
         if plant.lower() == "exit":
             break
         plants.append(plant)

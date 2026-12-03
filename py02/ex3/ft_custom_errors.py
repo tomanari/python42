@@ -29,7 +29,7 @@ def test_cheker() -> None:
     try:
         check_health(is_wilting=True)
     except PlantError as p:
-        print(f"Caught PlantError: {p}\n")  
+        print(f"Caught PlantError: {p}\n")
     print("Testing WaterError...")
     try:
         check_water(w_level=0)

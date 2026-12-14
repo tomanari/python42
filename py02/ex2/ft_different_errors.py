@@ -13,7 +13,7 @@ def garden_operations(operation_number: int) -> None:
         return
 
 
-def test_error_types():
+def test_error_types() -> None:
     operations = [0, 1, 2, 3, 4]
     for i in operations:
         print(f"Testing operation {i}...")

@@ -2,34 +2,37 @@
 import sys
 
 
-def parse_rec(args: list[str], idx: int, inv: dict[str, int]) -> None:
+def parse_dict(args: list[str], idx: int, inv: dict[str, int]) -> None:
     if idx >= len(args):
         return
 
     arg = args[idx]
     if ":" not in arg:
         print(f"Error - invalid parameter '{arg}'")
-        parse_rec(args, idx + 1, inv)
+        parse_dict(args, idx + 1, inv)
         return
 
-    parts = arg.split(":", 1)
-    item = parts[0]
-    qty_str = parts[1]
+    item, qty_str = arg.split(":", 1)
 
-    if item in inv:
-        print(f"Redundant item '{item}' - discarding")
-        parse_rec(args, idx + 1, inv)
+    if not item:
+        print("Error: item can´t be empty!")
+        parse_dict(args, idx + 1, inv)
         return
 
     try:
-        inv[item] = int(qty_str)
+        qty = int(qty_str)
+        if qty < 0:
+            raise ValueError("Quantity can´t be negative")
     except ValueError as e:
         print(f"Quantity error for '{item}': {e}")
+        parse_dict(args, idx + 1, inv)
+        return
 
-    parse_rec(args, idx + 1, inv)
+    inv[item] = qty
+    parse_dict(args, idx + 1, inv)
 
 
-def print_percentages_rec(
+def print_percentages_dict(
     items: list[str], idx: int, inv: dict[str, int], total: int
 ) -> None:
     if idx >= len(items):
@@ -38,10 +41,10 @@ def print_percentages_rec(
     item = items[idx]
     pct = (inv[item] / total) * 100
     print(f"Item {item} represents {pct:.1f}%")
-    print_percentages_rec(items, idx + 1, inv, total)
+    print_percentages_dict(items, idx + 1, inv, total)
 
 
-def find_bounds_rec(
+def find_bounds_dict(
     items: list[str], idx: int, inv: dict[str, int], most: str, least: str
 ) -> tuple[str, str]:
     if idx >= len(items):
@@ -49,25 +52,29 @@ def find_bounds_rec(
 
     item = items[idx]
 
-    next_most = item if inv[item] > inv[most] else most
-    next_least = item if inv[item] < inv[least] else least
+    if inv[item] > inv[most]:
+        most = item
+    if inv[item] < inv[least]:
+        least = item
 
-    return find_bounds_rec(items, idx + 1, inv, next_most, next_least)
+    return find_bounds_dict(items, idx + 1, inv, most, least)
 
 
 def analyze_inventory(args: list[str]) -> None:
     print("=== Inventory System Analysis ===")
 
-    if len(args) <= 1:
+    if not args:
         print(
-            "At the beginning of the game, your inventory is usually empty ;)"
+            "At the beginning of the game, "
+            "your inventory is usually empty"
             )
         return
 
     inventory: dict[str, int] = {}
-    parse_rec(args, 1, inventory)
+    parse_dict(args, 1, inventory)
 
     if not inventory:
+        print("No valid inventory items found.")
         return
 
     items_list = list(inventory.keys())
@@ -77,16 +84,20 @@ def analyze_inventory(args: list[str]) -> None:
     print(f"Item list: {items_list}")
     print(f"Total quantity of the {len(items_list)} items: {total_qty}")
 
-    print_percentages_rec(items_list, 0, inventory, total_qty)
+    if total_qty > 0:
+        print_percentages_dict(items_list, 0, inventory, total_qty)
+    else:
+        print("Can´t calculate percentages: "
+              "total quantity is zero.")
 
-    most, least = find_bounds_rec(
+    most, least = find_bounds_dict(
         items_list, 1, inventory, items_list[0], items_list[0]
     )
 
     print(f"Item most abundant: {most} with quantity {inventory[most]}")
     print(f"Item least abundant: {least} with quantity {inventory[least]}")
 
-    inventory.update({"magic_item": 1})
+    inventory["magic_item"] = 1
     print(f"Updated inventory: {inventory}")
 
 
